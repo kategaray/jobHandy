@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Applications - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo" style="padding: 0 2rem 2rem;">JobHandy</div>
+    <ul class="sidebar-nav">
+      <li><a href="user-dashboard.html">Dashboard</a></li>
+      <li><a href="my-applications.html" class="active">My Applications</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <nav class="navbar">
+      <div class="container nav-container">
+        <span id="navbarUser"></span>
+        <span style="color: var(--text-secondary);">Job Seeker</span>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="card">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-3xl font-bold">My Applications (<span id="appCount">0</span>)</h1>
+        </div>
+        <div class="flex gap-4 mb-6 flex-wrap">
+          <div class="search-container">
+            <input type="text" id="appSearch" class="search-input" placeholder="Search applications...">
+          </div>
+          <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="interview">Interview</option>
+            <option value="rejected">Rejected</option>
+            <option value="hired">Hired</option>
+          </select>
+        </div>
+        <div id="myAppsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+    redirectByRole();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user && user.name) {
+        document.getElementById('navbarUser').textContent = user.name;
+      }
+      loadMyApps();
+      
+      // Event listeners for filters
+      document.getElementById('appSearch').addEventListener('input', function() {
+        loadMyApps(this.value, document.getElementById('statusFilter').value);
+      });
+      document.getElementById('statusFilter').addEventListener('change', function() {
+        loadMyApps(document.getElementById('appSearch').value, this.value);
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo" style="padding: 0 2rem 2rem;">JobHandy</div>
+    <ul class="sidebar-nav">
+      <li><a href="user-dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="my-applications.html">My Applications</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <nav class="navbar">
+      <div class="container nav-container">
+        <span id="navbarUser" style="font-weight: 500;"></span>
+        <span style="color: var(--text-secondary);">Job Seeker</span>
+      </div>
+    </nav>
+
+    <div class="container">
+    <div class="welcome-header card">
+        <h1 id="welcomeTitle">Welcome back!</h1>
+        <p id="welcomeSubtitle">Discover amazing job opportunities tailored for you.</p>
+      </div>
+
+      <div class="card">
+        <div class="search-container">
+          <input 
+            type="text" 
+            id="jobSearch" 
+            class="search-input" 
+            placeholder="Search jobs by title or company..."
+            oninput="loadDashboardJobs(this.value)"
+          >
+        </div>
+        <h2>Available Jobs (<span id="jobCount">0</span>)</h2>
+        <div id="jobsList" class="enhanced-jobs-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+    redirectByRole();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user && user.name) {
+        document.getElementById('welcomeTitle').textContent = `Welcome back, ${user.name}!`;
+        document.getElementById('welcomeSubtitle').textContent = 'Discover amazing job opportunities tailored for you.';
+      }
+      loadDashboardJobs();
+
+      // Auto-refresh logic to update jobs when Admin adds them
+      let lastJobsData = JSON.stringify(getJobs());
+      
+      setInterval(() => {
+        const currentJobs = getJobs();
+        const currentJobsData = JSON.stringify(currentJobs);
+        if (currentJobsData !== lastJobsData) {
+          lastJobsData = currentJobsData;
+          const searchTerm = document.getElementById('jobSearch').value || '';
+          loadDashboardJobs(searchTerm);
+        }
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

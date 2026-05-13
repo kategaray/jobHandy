@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Jobs - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo" style="padding: 0 2rem 2rem;">JobHandy Admin</div>
+    <ul class="sidebar-nav">
+      <li><a href="admin-dashboard.html">Dashboard</a></li>
+      <li><a href="manage-jobs.html" class="active">Manage Jobs</a></li>
+      <li><a href="view-applications.html">Applications</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <nav class="navbar">
+      <div class="container nav-container">
+        <span id="navbarUser" style="font-weight: 500;">Admin</span>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Add Job Form -->
+      <div class="card">
+        <h2>Add New Job</h2>
+        <form class="add-job-form" onsubmit="handleAddJob(event)">
+          <div class="form-group">
+            <label class="label" for="jobTitle">Job Title</label>
+            <input type="text" id="jobTitle" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="jobCompany">Company</label>
+            <input type="text" id="jobCompany" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="jobDesc">Description</label>
+            <textarea id="jobDesc" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Job</button>
+        </form>
+
+        <!-- Edit Job Form (hidden initially) -->
+        <form class="edit-job-form" style="display: none;" onsubmit="handleEditJob(event)">
+          <input type="hidden" id="editJobId">
+          <div class="form-group">
+            <label class="label" for="editJobTitle">Job Title</label>
+            <input type="text" id="editJobTitle" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="editJobCompany">Company</label>
+            <input type="text" id="editJobCompany" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="editJobDesc">Description</label>
+            <textarea id="editJobDesc" required></textarea>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Update Job</button>
+            <button type="button" class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Jobs List -->
+      <div class="card" style="margin-top: 2rem;">
+        <h2>Jobs List</h2>
+        <div id="adminJobsList" class="grid jobs-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+    redirectByRole();
+
+    function handleAddJob(e) {
+      e.preventDefault();
+      const form = e.target;
+      const fields = [
+        { value: document.getElementById('jobTitle').value, name: 'Job Title' },
+        { value: document.getElementById('jobCompany').value, name: 'Company' },
+        { value: document.getElementById('jobDesc').value, name: 'Description' }
+      ];
+      
+      if (!validateForm(fields.map(f => ({...f, parentElement: form, value: f.value})))) return;
+      
+      addJob({
+        title: fields[0].value,
+        company: fields[1].value,
+        description: fields[2].value
+      });
+      
+      showMessage(form, 'Job added successfully!', 'success');
+      form.reset();
+      loadJobs();
+    }
+
+    function handleEditJob(e) {
+      e.preventDefault();
+      const form = e.target;
+      const fields = [
+        { value: document.getElementById('editJobTitle').value, name: 'Job Title' },
+        { value: document.getElementById('editJobCompany').value, name: 'Company' },
+        { value: document.getElementById('editJobDesc').value, name: 'Description' }
+      ];
+      
+      if (!validateForm(fields.map(f => ({...f, parentElement: form, value: f.value})))) return;
+      
+      updateJob({
+        id: document.getElementById('editJobId').value,
+        title: fields[0].value,
+        company: fields[1].value,
+        description: fields[2].value
+      });
+      
+      showMessage(form, 'Job updated successfully!', 'success');
+      cancelEdit();
+      loadJobs();
+    }
+
+    function cancelEdit() {
+      document.querySelector('.add-job-form').style.display = 'block';
+      document.querySelector('.edit-job-form').style.display = 'none';
+    }
+
+    function loadJobs() {
+      const jobs = getJobs();
+      renderJobs(jobs, document.getElementById('adminJobsList'));
+    }
+
+    function deleteJobConfirm(id) {
+      const job = getJobs().find(j => j.id === id);
+      showModal('Delete Job', `Are you sure you want to delete "${job.title}"?`, () => {
+        deleteJob(id);
+        loadJobs();
+        closeModal();
+        showMessage(document.body, 'Job deleted!', 'success');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadJobs);
+  </script>
+</body>
+</html>
+

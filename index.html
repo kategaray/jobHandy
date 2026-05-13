@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobHandy Portal - Find Your Dream Job</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo">JobHandy</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html">Register</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find Your Dream Job</h1>
+      <p>Discover thousands of job opportunities from top companies. Start your career journey with JobHandy Portal.</p>
+      <div class="hero-buttons">
+        <a href="login.html" class="btn btn-primary">Get Started</a>
+        <a href="#jobs" class="btn btn-secondary">Browse Jobs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Jobs Preview -->
+  <section id="jobs" class="container" style="padding: 4rem 0;">
+    <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">Featured Jobs</h2>
+    <div id="featuredJobs" class="grid jobs-grid" style="justify-items: center;">
+      <!-- Jobs will be loaded dynamically if JS present, but static for landing -->
+      <div class="card job-card">
+        <h3>Senior Frontend Developer</h3>
+        <div class="company">TechCorp Inc.</div>
+        <p>Build modern web applications using cutting-edge technologies.</p>
+      </div>
+      <div class="card job-card">
+        <h3>Product Designer</h3>
+        <div class="company">DesignHub</div>
+        <p>Create beautiful and intuitive user experiences.</p>
+      </div>
+      <div class="card job-card">
+        <h3>Backend Engineer</h3>
+        <div class="company">DataWorks</div>
+        <p>Develop scalable APIs and microservices.</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="login.html" class="btn btn-primary">Login to Apply</a>
+    </div>
+  </section>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+  </script>
+</body>
+</html>
+

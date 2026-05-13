@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo">JobHandy</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 4rem 0; max-width: 500px;">
+    <div class="card">
+      <h2 style="margin-bottom: 2rem; text-align: center;">Create Job Seeker Account</h2>
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="label" for="regName">Full Name</label>
+          <input type="text" id="regName" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regEmail">Email</label>
+          <input type="email" id="regEmail" required>
+        </div>
+        <div class="form-group">
+          <label class="label" for="regPassword">Password</label>
+          <input type="password" id="regPassword" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+      </form>
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <p>Already have an account? <a href="login.html">Login here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const form = document.getElementById('registerForm');
+      const fields = [
+        { value: document.getElementById('regName').value, name: 'Name' },
+        { value: document.getElementById('regEmail').value, name: 'Email' },
+        { value: document.getElementById('regPassword').value, name: 'Password' }
+      ];
+      
+      if (!validateForm(fields.map(f => ({...f, parentElement: form, value: f.value})))) return;
+      
+      const result = registerUser(fields[0].value, fields[1].value, fields[2].value);
+      if (result.success) {
+        showMessage(form, 'Registration successful! Redirecting...', 'success');
+        setTimeout(() => {
+          setCurrentUser(result.user);
+          window.location.href = 'user-dashboard.html';
+        }, 1500);
+      } else {
+        showMessage(form, result.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>
+

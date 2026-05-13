@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo" style="padding: 0 2rem 2rem;">JobHandy Admin</div>
+    <ul class="sidebar-nav">
+      <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="manage-jobs.html">Manage Jobs</a></li>
+      <li><a href="view-applications.html">Applications</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <nav class="navbar">
+      <div class="container nav-container">
+        <span id="navbarUser" style="font-weight: 500;">Admin</span>
+        <span style="color: var(--text-secondary);">Administrator</span>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-number" id="stat-users">0</div>
+          <div>Total Users</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-number" id="stat-jobs">0</div>
+          <div>Jobs Posted</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-number" id="stat-apps">0</div>
+          <div>Applications</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Activity</h2>
+        <p>Manage jobs and applications from the sidebar.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+    redirectByRole();
+    renderStats();
+  </script>
+</body>
+</html>
+

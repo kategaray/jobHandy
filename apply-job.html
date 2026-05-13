@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Job - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Sidebar (same as dashboard) -->
+  <aside class="sidebar">
+    <div class="logo" style="padding: 0 2rem 2rem;">JobHandy</div>
+    <ul class="sidebar-nav">
+      <li><a href="user-dashboard.html">Dashboard</a></li>
+      <li><a href="my-applications.html">My Applications</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <nav class="navbar">
+      <div class="container nav-container">
+        <span id="navbarUser"></span>
+        <span style="color: var(--text-secondary);">Job Seeker</span>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="card">
+        <h1 id="jobTitleDisplay"></h1>
+        <div class="company" id="jobCompanyDisplay" style="font-size: 1.1rem; margin-bottom: 1rem;"></div>
+        <p id="jobDescDisplay"></p>
+      </div>
+
+      <div class="card">
+        <h2>Application Form</h2>
+        <form id="applyForm" onsubmit="handleApply(event)">
+          <input type="hidden" id="applyJobId">
+          <div class="form-group">
+            <label class="label" for="fullname">Full Name</label>
+            <input type="text" id="fullname" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="phone">Phone</label>
+            <input type="tel" id="phone" required>
+          </div>
+          <div class="form-group">
+            <label class="label" for="resume">Upload Resume</label>
+            <input type="file" id="resume" accept=".pdf,.doc,.docx,.txt">
+            <small class="text-gray-500 block mt-1">PDF, DOC, DOCX, TXT (Max 2MB)</small>
+          </div>
+          <div class="form-group">
+            <label class="label" for="responsibilityExplanation">Can you explain the main responsibilities of this position?</label>
+            <textarea id="responsibilityExplanation" rows="4" required placeholder="Describe the key responsibilities as you understand them..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Application</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+    redirectByRole();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const jobId = urlParams.get('id');
+      if (jobId) {
+        const job = getJobs().find(j => j.id === jobId);
+        if (job) {
+          document.getElementById('jobTitleDisplay').textContent = job.title;
+          document.getElementById('jobCompanyDisplay').textContent = job.company;
+          document.getElementById('jobDescDisplay').textContent = job.description;
+          document.getElementById('applyJobId').value = jobId;
+        } else {
+          window.location.href = 'user-dashboard.html';
+        }
+      }
+    });
+
+    function handleApply(e) {
+      e.preventDefault();
+      const form = document.getElementById('applyForm');
+      const fields = [
+        { value: document.getElementById('fullname').value, name: 'Full Name' },
+        { value: document.getElementById('phone').value, name: 'Phone' },
+        { value: document.getElementById('responsibilityExplanation').value, name: 'Main Responsibilities' }
+      ];
+      
+      if (!validateForm(fields.map(f => ({...f, parentElement: form, value: f.value})))) return;
+      
+      const user = getCurrentUser();
+      const fileInput = document.getElementById('resume');
+      const file = fileInput.files[0];
+      
+      if (file && file.size > 2 * 1024 * 1024) {
+        showMessage(form, 'Resume file too large. Max 2MB.', 'error');
+        return;
+      }
+      
+      const readFile = (file) => {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.readAsDataURL(file);
+        });
+      };
+
+      let resumeBase64 = '';
+      let resumeFilename = '';
+      if (file) {
+        resumeFilename = file.name;
+        readFile(file).then(base64 => {
+          const app = {
+            userId: user.id,
+            jobId: document.getElementById('applyJobId').value,
+            fullname: fields[0].value,
+            phone: fields[1].value,
+            responsibilityExplanation: fields[2].value,
+            resumeFilename,
+            resumeBase64: base64
+          };
+          const newApp = addApplication(app);
+          showMessage(form, 'Application submitted successfully!', 'success');
+          setTimeout(() => window.location.href = `application-details.html?id=${newApp.id}`, 2000);
+        });
+      } else {
+        const app = {
+          userId: user.id,
+          jobId: document.getElementById('applyJobId').value,
+          fullname: fields[0].value,
+          phone: fields[1].value,
+          responsibilityExplanation: fields[2].value,
+          resumeFilename: '',
+          resumeBase64: ''
+        };
+        const newApp = addApplication(app);
+        showMessage(form, 'Application submitted successfully!', 'success');
+        setTimeout(() => window.location.href = `application-details.html?id=${newApp.id}`, 2000);
+      }
+      return; // Prevent double submit
+    }
+  </script>
+</body>
+</html>

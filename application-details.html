@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Details - JobHandy Portal</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo">JobHandy</div>
+      <ul class="nav-links">
+        <li><a href="user-dashboard.html">Dashboard</a></li>
+        <li><a href="my-applications.html">My Applications</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding: 3rem 0; max-width: 800px;">
+    <div class="card">
+      <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+        <h1 style="color: #1f2937; font-size: 1.8rem;">Application Details</h1>
+        <p style="color: #6b7280;">Review the details of your submitted application.</p>
+      </div>
+
+      <div id="detailsContent" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Details will be injected here -->
+        <div class="detail-row"><strong>Job Title:</strong> <span id="appJobTitle">Loading...</span></div>
+        <div class="detail-row"><strong>Company Name:</strong> <span id="appCompany">Loading...</span></div>
+        <div class="detail-row"><strong>Date Applied:</strong> <span id="appDate">Loading...</span></div>
+        <div class="detail-row"><strong>Full Name:</strong> <span id="appName">Loading...</span></div>
+        <div class="detail-row"><strong>Phone Number:</strong> <span id="appPhone">Loading...</span></div>
+        <div class="detail-row"><strong>Resume File:</strong> <span id="appResume">Loading...</span></div>
+        <div class="detail-row">
+          <strong>Main Responsibilities:</strong>
+          <p id="appResp" style="margin-top: 0.5rem; background: #f9fafb; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;">Loading...</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <a href="my-applications.html" class="btn btn-primary">My Applications</a>
+        <a href="user-dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/script.js"></script>
+  <script>
+    initPage();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get App ID from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const appId = urlParams.get('id');
+
+      if (!appId) {
+        alert('No application ID found.');
+        window.location.href = 'user-dashboard.html';
+        return;
+      }
+
+      // Retrieve Data
+      const applications = getApplications();
+      const app = applications.find(a => a.id === appId);
+
+      if (!app) {
+        document.getElementById('detailsContent').innerHTML = '<p class="alert alert-error">Application not found.</p>';
+        return;
+      }
+
+      const jobs = getJobs();
+      const job = jobs.find(j => j.id === app.jobId);
+      
+      // Format Date (ID is timestamp)
+      const dateApplied = new Date(parseInt(app.id)).toLocaleDateString() + ' ' + new Date(parseInt(app.id)).toLocaleTimeString();
+
+      // Display Data
+      document.getElementById('appJobTitle').textContent = job ? job.title : 'Job not found';
+      document.getElementById('appCompany').textContent = job ? job.company : 'N/A';
+      document.getElementById('appDate').textContent = dateApplied;
+      document.getElementById('appName').textContent = app.fullname;
+      document.getElementById('appPhone').textContent = app.phone;
+      document.getElementById('appResume').textContent = app.resumeFilename || 'No resume uploaded';
+      document.getElementById('appResp').textContent = app.responsibilityExplanation || 'N/A';
+    });
+  </script>
+</body>
+</html>
